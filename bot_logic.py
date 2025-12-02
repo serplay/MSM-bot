@@ -2,7 +2,7 @@ import pyautogui
 import pygetwindow as gw
 import time
 import os
-import threading
+import threading # maybe needed later  # noqa: F401
 
 class MSMBot:
     def __init__(self):
@@ -50,10 +50,12 @@ class MSMBot:
         """
         resource_types: list of strings, e.g. ['money', 'gem']
         """
-        if not self.running: return
+        if not self.running: 
+            return
 
         for res in resource_types:
-            if not self.running: break
+            if not self.running: 
+                break
             
             path = self.assets.get(res)
             if not path or not os.path.exists(path):
@@ -62,7 +64,8 @@ class MSMBot:
 
             consecutive_failures = 0
             while consecutive_failures < 3:
-                if not self.running: break
+                if not self.running: 
+                    break
                 
                 try:
                     # Locate all instances
@@ -73,7 +76,8 @@ class MSMBot:
                         consecutive_failures = 0 # Reset failure count if we found something
                         
                         for loc in locations:
-                            if not self.running: break
+                            if not self.running: 
+                                break
                             center_x, center_y = pyautogui.center(loc)
                             pyautogui.click(center_x, center_y)
                             time.sleep(0.1)
@@ -118,8 +122,8 @@ class MSMBot:
         target_y = window.top + (window.height // 2)
         pyautogui.moveTo(target_x, target_y)
         time.sleep(0.2)
-        pyautogui.scroll(200)
-        time.sleep(0.75)
+        pyautogui.scroll(2000)
+        time.sleep(.825)
 
     def click_go_button(self):
         path = self.assets['go_button']
@@ -150,7 +154,8 @@ class MSMBot:
         self.scroll_to_top_left(window)
         
         for _ in range(20): # Max scrolls
-            if not self.running: return False
+            if not self.running: 
+                return False
             try:
                 # High confidence for exact match as requested
                 location = pyautogui.locateOnScreen(path, confidence=0.85)
@@ -205,7 +210,8 @@ class MSMBot:
         sorted_islands.extend([name for name in selected_islands if name not in sorted_islands])
 
         for island in sorted_islands:
-            if not self.running: break
+            if not self.running: 
+                break
             
             self.log(f"Switching to {island}...")
             if not self.open_map():
