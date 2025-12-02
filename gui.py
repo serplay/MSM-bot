@@ -1,7 +1,8 @@
 import customtkinter as ctk
 import threading
 from bot_logic import MSMBot
-import sys
+import sys  # noqa: F401
+import os
 
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("blue")
@@ -12,6 +13,11 @@ class App(ctk.CTk):
 
         self.title("MSM Auto Collector")
         self.geometry("500x600")
+        
+        # Set App Icon
+        icon_path = os.path.join(os.path.dirname(__file__), 'assets', 'icon.ico')
+        if os.path.exists(icon_path):
+            self.iconbitmap(icon_path)
         
         self.bot = MSMBot()
         # Override bot log to print to GUI
@@ -75,8 +81,8 @@ class App(ctk.CTk):
         self.log_box.grid(row=4, column=0, padx=20, pady=(0, 20), sticky="nsew")
         self.log_box.insert("0.0", "Ready...\n")
 
-    def log_message(self, msg):
-        self.log_box.insert("end", msg + "\n")
+    def log_message(self, message):
+        self.log_box.insert("end", message + "\n")
         self.log_box.see("end")
 
     def get_selected_resources(self):
