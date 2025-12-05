@@ -12,7 +12,7 @@ class App(ctk.CTk):
         super().__init__()
 
         self.title("MSM Auto Collector")
-        self.geometry("500x600")
+        self.geometry("500x800")
         
         # Set App Icon
         icon_path = os.path.join(os.path.dirname(__file__), 'assets', 'icon.ico')
@@ -24,7 +24,7 @@ class App(ctk.CTk):
         self.bot.log = self.log_message
 
         self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(4, weight=1) # Log area expands
+        self.grid_rowconfigure(5, weight=1) # Log area expands
 
         # --- Resources Section ---
         self.res_frame = ctk.CTkFrame(self, corner_radius=10)
@@ -63,9 +63,37 @@ class App(ctk.CTk):
             cb = ctk.CTkCheckBox(island_grid, text=island.capitalize(), variable=var)
             cb.grid(row=i//2, column=i%2, padx=10, pady=5, sticky="w")
 
+        # --- Settings Section ---
+        self.settings_frame = ctk.CTkFrame(self, corner_radius=10)
+        self.settings_frame.grid(row=2, column=0, padx=20, pady=10, sticky="ew")
+        
+        ctk.CTkLabel(self.settings_frame, text="Settings", font=("Arial", 14, "bold")).pack(pady=5)
+        
+        # Confidence Slider
+        conf_label_frame = ctk.CTkFrame(self.settings_frame, fg_color="transparent")
+        conf_label_frame.pack(fill="x", padx=10, pady=(5, 0))
+        ctk.CTkLabel(conf_label_frame, text="Image Confidence:", font=("Arial", 10)).pack(side="left")
+        self.conf_value_label = ctk.CTkLabel(conf_label_frame, text="0.80", font=("Arial", 10))
+        self.conf_value_label.pack(side="right")
+        
+        self.confidence_slider = ctk.CTkSlider(self.settings_frame, from_=0.0, to=1.0, number_of_steps=100, command=self.update_confidence)
+        self.confidence_slider.set(0.80)
+        self.confidence_slider.pack(fill="x", padx=10, pady=5)
+        
+        # Click Delay Slider
+        delay_label_frame = ctk.CTkFrame(self.settings_frame, fg_color="transparent")
+        delay_label_frame.pack(fill="x", padx=10, pady=(5, 0))
+        ctk.CTkLabel(delay_label_frame, text="Delay Between Clicks (s):", font=("Arial", 10)).pack(side="left")
+        self.delay_value_label = ctk.CTkLabel(delay_label_frame, text="0.30", font=("Arial", 10))
+        self.delay_value_label.pack(side="right")
+        
+        self.delay_slider = ctk.CTkSlider(self.settings_frame, from_=0.0, to=2.0, number_of_steps=200, command=self.update_delay)
+        self.delay_slider.set(0.30)
+        self.delay_slider.pack(fill="x", padx=10, pady=5)
+
         # --- Actions Section ---
         self.action_frame = ctk.CTkFrame(self, corner_radius=10)
-        self.action_frame.grid(row=2, column=0, padx=20, pady=10, sticky="ew")
+        self.action_frame.grid(row=3, column=0, padx=20, pady=10, sticky="ew")
         
         self.btn_collect_current = ctk.CTkButton(self.action_frame, text="Collect Current Island", command=self.start_collect_current)
         self.btn_collect_current.pack(pady=5, fill="x", padx=20)
@@ -78,12 +106,22 @@ class App(ctk.CTk):
 
         # --- Log Section ---
         self.log_box = ctk.CTkTextbox(self, width=400)
-        self.log_box.grid(row=4, column=0, padx=20, pady=(0, 20), sticky="nsew")
+        self.log_box.grid(row=5, column=0, padx=20, pady=(0, 20), sticky="nsew")
         self.log_box.insert("0.0", "Ready...\n")
 
     def log_message(self, message):
         self.log_box.insert("end", message + "\n")
         self.log_box.see("end")
+
+    def update_confidence(self, value):
+        rounded_value = round(float(value), 2)
+        self.conf_value_label.configure(text=f"{rounded_value:.2f}")
+        self.bot.confidence = rounded_value
+
+    def update_delay(self, value):
+        rounded_value = round(float(value), 2)
+        self.delay_value_label.configure(text=f"{rounded_value:.2f}")
+        self.bot.click_delay = rounded_value
 
     def get_selected_resources(self):
         return [k for k, v in self.res_vars.items() if v.get()]

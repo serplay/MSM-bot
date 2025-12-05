@@ -9,6 +9,7 @@ class MSMBot:
         self.running = False
         self.assets_dir = os.path.join(os.path.dirname(__file__), 'assets')
         self.confidence = 0.8
+        self.click_delay = 0.3  # Delay between clicks in seconds
         self.window_title = "My Singing Monsters"
         
         # Asset Paths
@@ -80,7 +81,7 @@ class MSMBot:
                                 break
                             center_x, center_y = pyautogui.center(loc)
                             pyautogui.click(center_x, center_y)
-                            time.sleep(0.1)
+                            time.sleep(self.click_delay)
                         
                         # Wait a bit for animations or new icons to appear/settle
                         time.sleep(0.5) 
